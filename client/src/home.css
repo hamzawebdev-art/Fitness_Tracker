@@ -1,0 +1,17 @@
+/* ===== Home page: slightly lighter dark background + hero background photo =====
+   To change the page colour edit the 4 values in ".lp" below.
+   To use a photo: put client/public/images/hero-bg.jpg (landscape, person on the right). */
+.lp { --l-bg: #171c25; --l-bg2: #1c222d; --l-card: #202734; --l-border: #2e3747; }
+.lp-nav { background: rgba(23, 28, 37, .8); }
+.lp-card, .lp-panel, .mock-card { background: linear-gradient(160deg, #242c3a, #1c232e); }
+
+.lp-hero-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(23,28,37,.9) 0%, rgba(23,28,37,.7) 50%, rgba(23,28,37,.55) 100%),
+    url('/images/hero-bg.jpg') center / cover no-repeat,
+    url('/images/hero-pattern.svg') center / 320px repeat; }
+.lp-hero.has-bg .lp-hero-bg { background: linear-gradient(90deg, rgba(23,28,37,.92) 0%, rgba(23,28,37,.68) 48%, rgba(23,28,37,.35) 100%), url('/images/hero-bg.jpg') center / cover no-repeat; }
+.lp-hero.has-bg { min-height: 640px; display: flex; align-items: center; }
+.lp-hero.has-bg .lp-hero-in { width: 100%; }
+.lp-hero > .lp-glow { z-index: 0; } .lp-hero-in { z-index: 1; }
+@media (max-width: 960px) { .lp-hero.has-bg .lp-hero-bg { background: linear-gradient(rgba(23,28,37,.82), rgba(23,28,37,.82)), url('/images/hero-bg.jpg') center / cover no-repeat; } }

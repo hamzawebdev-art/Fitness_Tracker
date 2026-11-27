@@ -1,0 +1,13 @@
+# secrets and local files - never commit these
+.env
+*.env
+!.env.example
+node_modules/
+dist/
+logs/
+backups/
+uploads/*
+!uploads/.gitkeep
+*.log
+.DS_Store
+Thumbs.db

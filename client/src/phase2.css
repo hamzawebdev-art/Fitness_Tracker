@@ -1,0 +1,62 @@
+/* ===== Phase 2: nutrition, progress, dashboard ===== */
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 1rem; }
+.grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0 .75rem; }
+.cap { text-transform: capitalize; }
+.more { font-weight: 700; font-size: .9rem; }
+
+/* tabs */
+.tabs { display: inline-flex; gap: .25rem; background: var(--card); border: 1px solid var(--border); padding: .25rem; border-radius: 12px; margin-bottom: 1rem; }
+.tabs button { border: 0; background: none; padding: .5rem 1rem; border-radius: 9px; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; }
+.tabs button.on { background: linear-gradient(135deg, #d4440a, #c2410c); color: #fff; }
+.small-tabs { margin: 0; } .small-tabs button { padding: .35rem .8rem; font-size: .88rem; }
+
+/* ring */
+.rg { position: relative; flex-shrink: 0; } .rg svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.rg circle { fill: none; stroke-width: 9; } .rg-bg { stroke: var(--border); }
+.rg-fg { stroke: var(--primary); stroke-linecap: round; transition: stroke-dashoffset .6s ease; } .rg-fg.over { stroke: var(--danger); }
+.rg-text { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; } .rg-text b { font-size: 1.6rem; line-height: 1.1; } .rg-text small { color: var(--muted); font-size: .72rem; }
+
+/* nutrition */
+.date-nav { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem; } .date-nav > div { display: flex; align-items: center; gap: .5rem; min-width: 190px; } .date-nav input { width: auto; }
+.day-summary { display: flex; gap: 2rem; align-items: center; } .day-side { flex: 1; } .day-side h2 { font-size: 1.5rem; margin: 0; }
+.macros-app { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1rem; }
+.macro span { font-size: .8rem; color: var(--muted); font-weight: 600; display: block; } .macro strong { font-size: 1.15rem; }
+.macro i, .stat .bar { display: block; height: 7px; border-radius: 99px; background: var(--border); overflow: hidden; margin-top: .35rem; }
+.macro u, .stat .bar u { display: block; height: 100%; border-radius: 99px; background: var(--primary); } .macro u.m-p { background: #ff5b14; } .macro u.m-c { background: #16a34a; } .macro u.m-f { background: #0ea5e9; } .stat .bar u.over { background: var(--danger); }
+.meal-sec-head { display: flex; align-items: center; gap: .75rem; margin-bottom: .4rem; } .meal-sec-head h3 { margin: 0; flex: 1; }
+.meal-line { display: grid; grid-template-columns: 1fr auto auto; gap: 1rem; align-items: center; padding: .75rem 0; border-bottom: 1px solid var(--border); } .meal-line:last-child { border-bottom: 0; }
+.kcal { font-weight: 800; color: var(--primary-text); white-space: nowrap; } .row-actions { display: flex; gap: .4rem; } .row-actions .btn { padding: .3rem .65rem; font-size: .84rem; }
+.filters4 { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: .75rem; align-items: end; } .inline-f { font-size: .78rem; font-weight: 600; color: var(--muted); display: grid; gap: .2rem; }
+
+/* forms */
+.food-head, .food-row { display: grid; grid-template-columns: 2.2fr .7fr .9fr .8fr .7fr .7fr .7fr auto; gap: .4rem; align-items: center; }
+.food-head { font-size: .72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: .3rem; } .food-row { margin-bottom: .45rem; } .food-row input { padding: .5rem .55rem; }
+.meal-total { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; align-items: center; margin: 1rem 0; padding: .75rem 1rem; border-radius: 10px; background: color-mix(in srgb, var(--primary) 10%, transparent); } .meal-total strong { color: var(--primary-text); font-size: 1.1rem; } .meal-total span { color: var(--muted); font-size: .9rem; }
+.perf-row { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: .5rem; margin-bottom: .5rem; }
+
+/* progress + dashboard */
+.stats4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1rem; } .stats4 .stat { margin: 0; }
+.stat small { font-size: .95rem; color: var(--muted); font-weight: 600; } .stat em { font-style: normal; color: var(--muted); font-size: .8rem; margin-top: .25rem; }
+.chart-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: .75rem; } .chart-head h2 { margin: 0; }
+.chart { width: 100%; } .chart-empty { padding: 2.5rem 1rem; text-align: center; color: var(--muted); border: 2px dashed var(--border); border-radius: 12px; }
+.recharts-text, .recharts-cartesian-axis-tick-value { fill: var(--muted); } .recharts-cartesian-grid line { stroke: var(--border); } .recharts-legend-item-text { color: var(--text) !important; }
+.metric-pick { max-width: 320px; }
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; } .dash-grid .card { margin: 0; } .dash-grid h2 { margin-bottom: .6rem; }
+.quick { display: flex; gap: .5rem; flex-wrap: wrap; }
+.today-row { display: flex; gap: 1.5rem; align-items: center; } .today-macros { flex: 1; display: grid; gap: .5rem; } .today-macros div { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border); padding-bottom: .3rem; } .today-macros span { color: var(--muted); } .today-macros p { margin: .25rem 0 0; }
+.today-card .more { display: inline-block; margin-top: .9rem; }
+
+@media (max-width: 900px) {
+  .stats4 { grid-template-columns: repeat(2, 1fr); } .dash-grid { grid-template-columns: 1fr; } .filters4 { grid-template-columns: 1fr 1fr; } .filters4 input { grid-column: 1 / -1; }
+  .food-head { display: none; } .food-row { grid-template-columns: 1fr 1fr 1fr; } .food-row input:first-child { grid-column: 1 / -1; } .food-row .icon-btn { justify-self: end; }
+}
+@media (max-width: 600px) {
+  .grid-3, .grid-5 { grid-template-columns: 1fr 1fr; } .day-summary { flex-direction: column; align-items: stretch; gap: 1rem; } .day-summary .rg { margin: 0 auto; }
+  .meal-line { grid-template-columns: 1fr auto; } .meal-line .row-actions { grid-column: 1 / -1; } .filters4 { grid-template-columns: 1fr; }
+  .perf-row { grid-template-columns: 1fr 1fr; } .perf-row .exi { grid-column: 1 / -1; } .today-row { flex-direction: column; align-items: stretch; } .today-row .rg { margin: 0 auto; }
+  .date-nav > div { min-width: 0; flex: 1 1 100%; order: -1; }
+}
+
+/* meal form: auto-filled rows + hint */
+.hint { margin: 0 0 .6rem; padding: .5rem .75rem; border-radius: 8px; background: color-mix(in srgb, var(--primary) 8%, transparent); }
+.food-row.auto input:nth-child(n+4):nth-child(-n+7) { background: color-mix(in srgb, var(--primary) 7%, var(--card)); }
