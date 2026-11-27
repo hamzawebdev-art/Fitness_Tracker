@@ -1,71 +1,92 @@
 # FitTrack - MERN Fitness Tracker (eProject)
 
-Stack: **MongoDB, Express, React (Vite), Node.js**
+A full-stack fitness tracker: plan workouts, log meals, track body progress, follow other members and get a personal daily plan. Includes an admin panel for users, support tickets and announcements.
 
-## Phase 1 - DONE
-- User registration (name, unique username, email, password, profile picture, privacy consent)
-- Secure login (JWT, bcrypt password hashing, rate limiting, blocked-user check)
-- User / Admin roles (admin is created by seed script, never from the public form)
-- Profile view + update, picture upload, change password
-- Workouts: create / edit / delete, exercises (name, sets, reps, weight, notes), category, tags,
-  day of week, "Complete" toggle, search / filter / sort / pagination
-- Authorization: a user can only access their own workouts
-- Logging: `server/logs/` (app.log, error.log, activity.log)
-- DB backup script, responsive layout (mobile / tablet / desktop), light/dark theme toggle
-- 16 automated API tests
+**Stack:** MongoDB (Atlas), Express, React 18 (Vite), Node.js, JWT, Cloudinary (profile pictures)
+
+## Features
+
+**Members**
+- Register / login (JWT, bcrypt, rate limiting, blocked-user check), profile with bio, age and picture, privacy consent
+- **Workouts:** exercises with sets / reps / weight, categories, tags, weekly plan (Mon-Sun). Ticks reset every Monday; finished workouts stay in the history used by Analytics
+- **Nutrition:** meal log with calories and macros against a daily goal
+- **Progress:** weight, body fat, body measurements (chest, waist, hips, arms, thighs) and performance records, with charts
+- **Analytics:** workouts this week, calories, weight trend, exercise progress, streaks
+- **My Plan:** personal calories, macros and water target, one-click goals and weekly workouts
+- **Water tracker:** human-body fill card with glasses and sound
+- **People:** search members, follow / unfollow, public profiles
+- Notifications and reminders, Support tickets, CSV / PDF export, full data download, light / dark theme, units (kg / lb, cm / inch)
+
+**Admin panel**
+- Overview numbers, users (search, block, make admin, delete), support tickets (reply, status), announcements
+
+**Quality**
+- 127 automated API tests (Jest + supertest), logging (`server/logs`), DB backup script, responsive layout (phone, tablet, desktop)
 
 ## Setup
-Requirements: Node.js 18+ and MongoDB running locally (or a MongoDB Atlas URI).
+
+Requirements: Node.js 18+ and a MongoDB Atlas (or local MongoDB) connection string.
 
 ```bash
 # 1) Backend
 cd server
 npm install
-# .env is already created (copy of .env.example) - edit MONGO_URI / JWT_SECRET if needed
-npm run seed        # creates the admin account
-npm run dev         # http://localhost:5000
+cp .env.example .env      # then fill in the values (see below)
+npm run seed              # creates the admin account
+npm run dev               # http://localhost:5000
 
 # 2) Frontend (new terminal)
 cd client
 npm install
-npm run dev         # http://localhost:5173
+npm run dev               # http://localhost:5173
 ```
 
-## Login credentials
-| Role  | Username / Email  | Password     |
-|-------|-------------------|--------------|
-| Admin | created via npm run seed |  |
-| User  | register from the Sign up page | - |
+### Environment variables (`server/.env`)
+
+| Variable | Purpose |
+|---|---|
+| `MONGO_URI` | MongoDB connection string |
+| `JWT_SECRET` | long random secret used to sign tokens |
+| `CLIENT_URL` | allowed frontend origin(s), comma separated |
+| `CLOUDINARY_URL` | optional, stores profile pictures on Cloudinary |
+| `PORT` | API port (default 5000) |
+
+The frontend reads `VITE_API_URL` (the backend address) when it is deployed on a different domain.
+**Never commit `.env`.** Only `.env.example` is in the repository.
+
+## Login
+
+| Role | How |
+|---|---|
+| Admin | created by `npm run seed` (see the Developer Guide for the credentials) |
+| Member | register from the Sign up page |
 
 ## Useful commands (server)
+
 | Command | What it does |
 |---|---|
-| `npm run seed` | create admin user |
-| `npm test` | run API tests (uses in-memory MongoDB; or set `TEST_MONGO_URI`) |
-| `npm run backup` | export all collections to `server/backups/<date>/` |
+| `npm run dev` | start API with auto restart |
+| `npm start` | start API (production) |
+| `npm run seed` | create the admin user |
+| `npm test` | run all API tests |
+| `npm run backup` | export every collection to `server/backups/<date>/` |
 
-## API (Phase 1)
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | /api/auth/register | register (multipart, optional profilePicture) |
-| POST | /api/auth/login | login with username or email |
-| GET  | /api/auth/me | current user |
-| PUT  | /api/users/profile | update profile (+ picture) |
-| PUT  | /api/users/password | change password |
-| GET/POST | /api/workouts | list (search, category, tag, completed, sort, page) / create |
-| GET/PUT/DELETE | /api/workouts/:id | single workout |
-| PATCH | /api/workouts/:id/complete | toggle completed |
+## Deployment
+
+- **Frontend:** Vercel, root directory `client` (build `npm run build`, output `dist`). `vercel.json` rewrites every route to `index.html`. Set `VITE_API_URL` to the backend address.
+- **Backend:** Render (Node web service), root directory `server`, build `npm install`, start `npm start`. Set the environment variables above and allow the host in MongoDB Atlas Network Access.
 
 ## Folder structure
+
 ```
 fitness-tracker/
-  server/  config, models, controllers, routes, middleware, utils, scripts, tests
-  client/  src/pages, src/components, src/context, src/api
-  docs/    screenshots-phase1 (use for Status Report 1)
+  server/   config, models, controllers, routes, middleware, utils, scripts, tests
+  client/   src/pages (+ pages/admin), src/components, src/context, src/api
+  docs/     screenshots
 ```
 
-## Next phases
-2. Nutrition, Progress (+goals), real dashboard with charts, search for nutrition
-3. Analytics, notifications & reminders, settings, find users / follow, PDF/CSV export
-4. Support tickets, admin dashboard, tests, accessibility, polish
-5. Documentation, video, DB backup, final ZIP
+## Known limitations
+
+- Discussion forum is not included; support-ticket replies arrive as notifications.
+- Cross-browser testing was done mainly in Chromium; no formal penetration test.
+- Free hosting sleeps when idle, so the first request after a pause can take about a minute.
