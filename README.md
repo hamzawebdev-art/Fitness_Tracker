@@ -34,7 +34,7 @@ npm run dev         # http://localhost:5173
 ## Login credentials
 | Role  | Username / Email  | Password     |
 |-------|-------------------|--------------|
-| Admin | admin@fitness.com | Admin@12345  |
+| Admin | created via npm run seed |  |
 | User  | register from the Sign up page | - |
 
 ## Useful commands (server)
