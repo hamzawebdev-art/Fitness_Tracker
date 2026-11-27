@@ -1,9 +1,11 @@
 const multer = require('multer');
 const path = require('path');
 const crypto = require('crypto');
+const os = require('os');
 
 const storage = multer.diskStorage({
-  destination: path.join(__dirname, '..', 'uploads'),
+  // Vercel only allows writing to the temp folder; the file is moved to Cloudinary right after
+  destination: process.env.VERCEL ? os.tmpdir() : path.join(__dirname, '..', 'uploads'),
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
     cb(null, `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`);

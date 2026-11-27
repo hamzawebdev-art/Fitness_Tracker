@@ -6,6 +6,7 @@ const path = require('path');
 const { notFound, errorHandler } = require('./middleware/error');
 
 const app = express();
+app.set('trust proxy', 1); // behind Vercel / Render proxies: use the real client IP (rate limiting)
 
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 // CLIENT_URL can hold several allowed sites separated by commas (for example the Vercel link and localhost)
