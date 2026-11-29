@@ -25,6 +25,7 @@ app.use('/api/progress', require('./routes/progress'));
 app.use('/api/dashboard', require('./routes/dashboard'));
 app.use('/api/plan', require('./routes/plan'));
 app.use('/api/water', require('./routes/water'));
+app.use('/api/contact', require('./routes/contact'));
 app.use('/api/analytics', require('./routes/analytics'));
 app.use('/api/export', require('./routes/export'));
 app.use('/api/notifications', require('./routes/notifications'));
