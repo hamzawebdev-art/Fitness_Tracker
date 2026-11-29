@@ -18,7 +18,7 @@ export default function Login() {
   const submit = async (e) => {
     e.preventDefault();
     setErr(''); setBusy(true);
-    try { const u = await login(identifier, password); nav(u?.role === 'admin' ? '/admin' : '/dashboard'); }
+    try { const u = await login(identifier, password); nav(u?.isMainAdmin ? '/admin' : '/dashboard'); }
     catch (e2) { setErr(errMsg(e2)); }
     finally { setBusy(false); }
   };

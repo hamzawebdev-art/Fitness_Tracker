@@ -66,6 +66,7 @@ export default function AdminLayout() {
             </NavLink>
           ))}
         </nav>
+        {!isMain && (<NavLink to="/dashboard" className="nav-link back-link" onClick={() => setOpen(false)}><Icon name="dashboard" size={19} /> Member dashboard</NavLink>)}
         <button className="btn btn-ghost logout" onClick={() => { logout(); nav('/'); }}><Icon name="logout" size={18} /> Logout</button>
       </aside>
       {open && <div className="backdrop" onClick={() => setOpen(false)} />}
