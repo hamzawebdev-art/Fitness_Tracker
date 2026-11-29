@@ -2,6 +2,7 @@ import Icon from './Icon';
 import AdminPhoto from './AdminPhoto';
 import { useState, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { getTheme, applyTheme } from '../utils/theme';
 import Logo from './Logo';
@@ -11,6 +12,7 @@ const links = [
   { to: '/admin', label: 'Overview', icon: 'analytics', end: true },
   { to: '/admin/users', label: 'Users', icon: 'people' },
   { to: '/admin/tickets', label: 'Tickets', icon: 'ticket' },
+  { to: '/admin/contact', label: 'Contact Support', icon: 'mail', badge: true },
   { to: '/admin/announcements', label: 'Announcements', icon: 'megaphone' },
 ];
 
@@ -20,6 +22,12 @@ export default function AdminLayout() {
   usePageTitle();
   const nav = useNavigate();
   const [open, setOpen] = useState(false);
+  const [newCount, setNewCount] = useState(0);
+  useEffect(() => {
+    const load = () => api.get('/admin/contact', { params: { limit: 1 } }).then((r) => setNewCount(r.data.newCount || 0)).catch(() => {});
+    load(); const t = setInterval(load, 60000); window.addEventListener('contactchange', load);
+    return () => { clearInterval(t); window.removeEventListener('contactchange', load); };
+  }, []);
   const [theme, setTheme] = useState(getTheme());
   useEffect(() => { applyTheme(getTheme()); const on = (e) => setTheme(e.detail); window.addEventListener('themechange', on); return () => window.removeEventListener('themechange', on); }, []);
 
@@ -40,7 +48,7 @@ export default function AdminLayout() {
           <div className="nav-label">Manage</div>
           {links.map((l) => (
             <NavLink key={l.to} to={l.to} end={l.end} onClick={() => setOpen(false)} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-              <Icon name={l.icon} size={19} /> {l.label}
+              <Icon name={l.icon} size={19} /> {l.label}{l.badge && newCount > 0 && <span className="nav-badge" aria-label={`${newCount} new`}>{newCount}</span>}
             </NavLink>
           ))}
         </nav>

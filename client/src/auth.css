@@ -67,3 +67,10 @@
 }
 @media (max-width: 480px) { .au-page { padding: 1rem .7rem; } .au-row { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .su-overlay { animation: none; } }
+
+/* contact form */
+.au-select, .au-text { width: 100%; padding: .7rem .85rem; font: inherit; font-size: .95rem; color: #1c1917; background: #faf7f4; border: 1px solid #e7ddd3; border-radius: 10px; }
+.au-text { resize: vertical; min-height: 110px; }
+.au-select:focus, .au-text:focus { outline: none; border-color: #f4560f; box-shadow: 0 0 0 3px rgba(244, 86, 15, .14); }
+.au-count { display: block; text-align: right; color: #78716c; font-size: .75rem; margin-top: .25rem; }
+.au-alert a { color: inherit; font-weight: 700; text-decoration: underline; }

@@ -3,6 +3,8 @@ import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 import Login from './pages/Login';
+import Contact from './pages/Contact';
+import AdminContact from './pages/admin/AdminContact';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import Workouts from './pages/Workouts';
@@ -35,6 +37,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
+      <Route path="/contact" element={<Contact />} />
       <Route path="/register" element={<GuestOnly><Register /></GuestOnly>} />
 
       <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
@@ -56,6 +59,7 @@ export default function App() {
         <Route index element={<AdminDashboard />} />
         <Route path="users" element={<AdminUsers />} />
         <Route path="tickets" element={<AdminTickets />} />
+        <Route path="contact" element={<AdminContact />} />
         <Route path="announcements" element={<AdminAnnouncements />} />
       </Route>
 

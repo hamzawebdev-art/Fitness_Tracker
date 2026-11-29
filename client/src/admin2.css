@@ -81,3 +81,16 @@
   .admin-shell .topbar-right { gap: .35rem; }
 }
 @media (max-width: 360px) { .admin-shell .admin-pill { display: none; } }
+
+/* Contact Support */
+.nav-badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#f4560f;color:#fff;font-size:.72rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.ct-list{display:grid;gap:.8rem}
+.ct-card.new{border-left:4px solid #f4560f}
+.ct-top{display:flex;justify-content:space-between;gap:.7rem;flex-wrap:wrap;align-items:flex-start}
+.ct-mail{display:block;word-break:break-all}
+.ct-tags{display:flex;gap:.4rem;flex-wrap:wrap}
+.ct-r-blocked{background:#fee2e2;color:#991b1b}
+.ct-msg{white-space:pre-wrap;overflow-wrap:anywhere;margin:.7rem 0}
+.ct-blocked{color:#b91c1c}
+.ct-foot{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:.6rem}
+.ct-actions{display:flex;gap:.4rem;flex-wrap:wrap}
