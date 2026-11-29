@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import Icon from '../../components/Icon';
 import Dropdown from '../../components/Dropdown';
 import api, { errMsg, imgUrl } from '../../api/client';
@@ -9,23 +10,35 @@ import { fmtDate } from '../../utils/date';
 function RowMenu({ items }) {
   const [pos, setPos] = useState(null);
   const btn = useRef(null);
+  const menu = useRef(null);
+  const start = useRef(0);
   useEffect(() => {
     if (!pos) return undefined;
     const close = () => setPos(null);
-    const onDoc = (e) => { if (!e.target.closest?.('.row-menu')) close(); };
+    const onDown = (e) => { if (menu.current?.contains(e.target) || btn.current?.contains(e.target)) return; close(); };
     const onKey = (e) => { if (e.key === 'Escape') close(); };
-    document.addEventListener('mousedown', onDoc); document.addEventListener('keydown', onKey);
-    window.addEventListener('scroll', close, true); window.addEventListener('resize', close);
-    return () => { document.removeEventListener('mousedown', onDoc); document.removeEventListener('keydown', onKey); window.removeEventListener('scroll', close, true); window.removeEventListener('resize', close); };
+    // close when the page really moves away from the button (not for tiny layout scrolls right after opening)
+    const onScroll = () => { if (Date.now() - start.current < 300 || !btn.current) return; if (Math.abs(btn.current.getBoundingClientRect().top - pos.btnTop) > 3) close(); };
+    document.addEventListener('pointerdown', onDown); document.addEventListener('keydown', onKey);
+    window.addEventListener('scroll', onScroll, true); window.addEventListener('resize', close);
+    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey); window.removeEventListener('scroll', onScroll, true); window.removeEventListener('resize', close); };
   }, [pos]);
-  const toggle = () => { if (pos) { setPos(null); return; } const r = btn.current.getBoundingClientRect(); setPos({ top: Math.min(r.bottom + 6, window.innerHeight - 190), right: Math.max(window.innerWidth - r.right, 8) }); };
+  const toggle = () => {
+    if (pos) { setPos(null); return; }
+    const r = btn.current.getBoundingClientRect(); const h = items.length * 42 + 16;
+    const below = window.innerHeight - r.bottom;
+    const top = below >= h + 12 ? r.bottom + 6 : Math.max(8, r.top - h - 6); // open upwards when there is no room below
+    start.current = Date.now();
+    setPos({ top, right: Math.max(window.innerWidth - r.right, 8), btnTop: r.top });
+  };
   return (
     <>
       <button ref={btn} type="button" className="icon-btn more-btn" aria-label="User actions" aria-haspopup="menu" aria-expanded={!!pos} onClick={toggle}><Icon name="more" size={20} /></button>
-      {pos && (
-        <div className="row-menu" role="menu" style={{ top: pos.top, right: pos.right }}>
-          {items.map((it) => <button key={it.label} role="menuitem" className={it.tone || ''} onClick={() => { setPos(null); it.run(); }}>{it.label}</button>)}
-        </div>
+      {pos && createPortal(
+        <div ref={menu} className="row-menu" role="menu" style={{ top: pos.top, right: pos.right }}>
+          {items.map((it) => <button key={it.label} type="button" role="menuitem" className={it.tone || ''} onClick={() => { setPos(null); it.run(); }}>{it.label}</button>)}
+        </div>,
+        document.body
       )}
     </>
   );
