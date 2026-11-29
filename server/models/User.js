@@ -23,6 +23,8 @@ const userSchema = new mongoose.Schema(
     weight: { type: Number, min: 0 }, // kg
     role: { type: String, enum: ['user', 'admin'], default: 'user' },
     isBlocked: { type: Boolean, default: false },
+    delegatedAdmin: { type: Boolean, default: false }, // made admin through the invitation system (not a Main Admin)
+    adminPermissions: { type: [String], default: [] }, // sections a delegated admin may open
     consentGiven: { type: Boolean, default: false }, // privacy / GDPR consent
     consentAt: { type: Date },
     isPublic: { type: Boolean, default: true }, // public/private profile (used in later phases)

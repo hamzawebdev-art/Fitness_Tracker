@@ -31,13 +31,19 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
+  // re-reads the account from the server (admin access can be granted or revoked while logged in)
+  const refreshUser = useCallback(async () => {
+    if (!localStorage.getItem('token')) return null;
+    try { const r = await api.get('/auth/me'); setUser(r.data.user); return r.data.user; } catch { return null; }
+  }, []);
+
   const logout = useCallback(() => {
     localStorage.removeItem('token');
     setUser(null);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, setUser, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, setUser, loading, login, register, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

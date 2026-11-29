@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const logger = require('../utils/logger');
+const { isMainAdmin, permsOf } = require('../utils/permissions');
 
 const signToken = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
@@ -9,6 +10,7 @@ const publicUser = (u) => ({
   _id: u._id, name: u.name, username: u.username, email: u.email,
   profilePicture: u.profilePicture, bio: u.bio, age: u.age, gender: u.gender,
   height: u.height, weight: u.weight, role: u.role, isPublic: u.isPublic,
+  isMainAdmin: isMainAdmin(u), permissions: permsOf(u),
   goals: {
     dailyCalories: u.goals?.dailyCalories ?? 2200,
     targetWeight: u.goals?.targetWeight ?? null,

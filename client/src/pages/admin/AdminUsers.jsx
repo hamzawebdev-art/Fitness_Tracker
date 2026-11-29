@@ -76,7 +76,7 @@ export default function AdminUsers() {
                 const self = u._id === me._id;
                 const items = [];
                 if (u.role !== 'admin') items.push({ label: u.isBlocked ? 'Unblock user' : 'Block user', tone: 'warn', run: () => block(u) });
-                items.push({ label: u.role === 'admin' ? 'Remove admin' : 'Make admin', run: () => toggleRole(u) });
+                if (u.role === 'admin' && me.isMainAdmin) items.push({ label: 'Remove admin', run: () => toggleRole(u) }); // admin access is given only through Admin Access invitations
                 if (u.role !== 'admin') items.push({ label: 'Delete user', tone: 'bad', run: () => del(u) });
                 return (
                   <tr key={u._id}>
@@ -85,7 +85,7 @@ export default function AdminUsers() {
                     <td><span className={`state-pill ${u.isBlocked ? 'off' : 'on'}`}><i />{u.isBlocked ? 'Blocked' : 'Active'}</span></td>
                     <td className="muted">{fmtDate(u.createdAt.slice(0, 10), { month: 'short', day: 'numeric', year: 'numeric' })}</td>
                     <td><b>{u.workouts}</b> <small className="muted">workouts done</small> · <b>{u.meals}</b> <small className="muted">meals</small></td>
-                    <td className="t-right">{self ? <small className="muted">You</small> : <RowMenu items={items} />}</td>
+                    <td className="t-right">{self ? <small className="muted">You</small> : items.length ? <RowMenu items={items} /> : <small className="muted">-</small>}</td>
                   </tr>
                 );
               })}

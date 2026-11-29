@@ -31,6 +31,7 @@ app.use('/api/export', require('./routes/export'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/people', require('./routes/people'));
 app.use('/api/support', require('./routes/support'));
+app.use('/api/admin-invite', require('./routes/adminInvite'));
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/announcements', require('./routes/announcements'));
 

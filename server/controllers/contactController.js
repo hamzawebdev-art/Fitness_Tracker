@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const ContactMessage = require('../models/ContactMessage');
 const User = require('../models/User');
 const logger = require('../utils/logger');
@@ -68,5 +69,24 @@ exports.remove = async (req, res, next) => {
     if (!m) return res.status(404).json({ message: 'Message not found' });
     logger.activity(req.user._id, 'CONTACT_DELETED', { id: m._id });
     res.json({ message: 'Message deleted' });
+  } catch (err) { next(err); }
+};
+
+// POST /api/admin/contact/:id/unblock  (admin with the Contact Support section)
+exports.unblock = async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Message not found' });
+    const m = await ContactMessage.findById(req.params.id);
+    if (!m) return res.status(404).json({ message: 'Message not found' });
+    const or = [];
+    if (m.username) or.push({ username: m.username });
+    if (m.email) or.push({ email: m.email });
+    const acc = or.length ? await User.findOne({ $or: or }) : null;
+    if (!acc) return res.status(404).json({ message: 'No account matches this message' });
+    if (acc.role === 'admin') return res.status(403).json({ message: 'Admin accounts cannot be changed from here' });
+    acc.isBlocked = false; await acc.save();
+    m.status = 'resolved'; await m.save();
+    logger.activity(req.user._id, `ADMIN_UNBLOCK_VIA_CONTACT ${acc.username}`);
+    res.json({ message: `@${acc.username} unblocked` });
   } catch (err) { next(err); }
 };

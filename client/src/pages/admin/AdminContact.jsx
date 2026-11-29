@@ -23,7 +23,7 @@ export default function AdminContact() {
   };
   const toggle = (m) => run(m._id, () => api.patch(`/admin/contact/${m._id}`, { status: m.status === 'new' ? 'resolved' : 'new' }), m.status === 'new' ? 'Marked as resolved' : 'Reopened');
   const del = (m) => { if (window.confirm('Delete this message?')) run(m._id, () => api.delete(`/admin/contact/${m._id}`), 'Message deleted'); };
-  const unblock = (m) => { if (window.confirm(`Unblock @${m.account.username}?`)) run(m._id, async () => { await api.patch(`/admin/users/${m.account._id}`, { isBlocked: false }); await api.patch(`/admin/contact/${m._id}`, { status: 'resolved' }); }, `@${m.account.username} unblocked and message resolved`); };
+  const unblock = (m) => { if (window.confirm(`Unblock @${m.account.username}?`)) run(m._id, () => api.post(`/admin/contact/${m._id}/unblock`), `@${m.account.username} unblocked and message resolved`); };
 
   return (
     <div>

@@ -10,11 +10,12 @@ const removeUser = require('../utils/removeUser');
 const { notify } = require('../utils/notifier');
 const { addDays, todayUTC } = require('../utils/dates');
 const logger = require('../utils/logger');
+const { PERMISSIONS, isMainAdmin } = require('../utils/permissions');
 
 const validId = (id) => mongoose.Types.ObjectId.isValid(id);
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const paging = (q, def = 15) => ({ page: Math.max(parseInt(q.page) || 1, 1), limit: Math.min(Math.max(parseInt(q.limit) || def, 1), 50) });
-const adminUser = (u) => ({ _id: u._id, name: u.name, username: u.username, email: u.email, role: u.role, isBlocked: u.isBlocked, isPublic: u.isPublic, profilePicture: u.profilePicture || '', createdAt: u.createdAt });
+const adminUser = (u) => ({ _id: u._id, name: u.name, username: u.username, email: u.email, role: u.role, delegatedAdmin: !!u.delegatedAdmin, isBlocked: u.isBlocked, isPublic: u.isPublic, profilePicture: u.profilePicture || '', createdAt: u.createdAt });
 
 // ---------- dashboard ----------
 // GET /api/admin/stats
@@ -86,6 +87,8 @@ exports.updateUser = async (req, res, next) => {
     const u = await target(req, res); if (!u) return;
     if (String(u._id) === String(req.user._id)) return res.status(400).json({ message: 'You cannot change your own account here' });
     const { isBlocked, role } = req.body || {};
+    if (role !== undefined && !isMainAdmin(req.user)) return res.status(403).json({ message: 'Only the Main Admin can change admin access' });
+    if (u.role === 'admin' && !isMainAdmin(req.user)) return res.status(403).json({ message: 'Only the Main Admin can change an admin account' });
     if (isBlocked !== undefined) {
       if (typeof isBlocked !== 'boolean') return res.status(400).json({ message: 'isBlocked must be true or false' });
       if (isBlocked && u.role === 'admin') return res.status(400).json({ message: 'Make this admin a normal user before blocking' });
@@ -95,6 +98,9 @@ exports.updateUser = async (req, res, next) => {
       if (!['user', 'admin'].includes(role)) return res.status(400).json({ message: 'Role must be user or admin' });
       if (role === 'admin' && u.isBlocked) return res.status(400).json({ message: 'Unblock this user first' });
       u.role = role;
+      // promoted directly = delegated admin with every section; demoted = all admin data cleared
+      u.delegatedAdmin = role === 'admin';
+      u.adminPermissions = role === 'admin' ? [...PERMISSIONS] : [];
     }
     await u.save();
     logger.activity(req.user._id, `ADMIN_UPDATE_USER ${u.username}`);

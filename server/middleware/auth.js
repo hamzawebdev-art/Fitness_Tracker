@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { isMainAdmin, permsOf } = require('../utils/permissions');
 
 const protect = async (req, res, next) => {
   try {
@@ -24,4 +25,16 @@ const adminOnly = (req, res, next) => {
   return res.status(403).json({ message: 'Admin access only' });
 };
 
-module.exports = { protect, adminOnly };
+// Only the Main Admin (admin who is not a delegated admin)
+const mainAdminOnly = (req, res, next) => {
+  if (isMainAdmin(req.user)) return next();
+  return res.status(403).json({ message: 'Only the Main Admin can do this' });
+};
+
+// A delegated admin may use only the sections assigned to them (checked on every request, from the database)
+const requirePerm = (key) => (req, res, next) => {
+  if (req.user && permsOf(req.user).includes(key)) return next();
+  return res.status(403).json({ message: 'You do not have permission for this section' });
+};
+
+module.exports = { protect, adminOnly, mainAdminOnly, requirePerm };
