@@ -46,9 +46,9 @@ export default function AdminFoods() {
         <h2>{editId ? 'Edit food' : 'Add new food'}</h2>
         <div className="fl-grid">
           <label className="field fl-name">Food name<input value={f.name} onChange={set('name')} maxLength={80} required placeholder="e.g. Chicken tikka" /></label>
-          <label className="field fl-cat">Category
-            <select value={f.category} onChange={set('category')}>{FOOD_CATS.map((c) => <option key={c} value={c}>{c}</option>)}</select>
-          </label>
+          <div className="field fl-cat"><span id="fl-cat-l">Category</span>
+            <Dropdown label="Category" value={f.category} onChange={(v) => setF({ ...f, category: v })} options={FOOD_CATS.map((c) => ({ value: c, label: c }))} />
+          </div>
           <label className="field">Unit<input value={f.unit} onChange={set('unit')} maxLength={20} required placeholder="pc, cup, 100 g" /></label>
           <label className="field">kcal<input type="number" min="0" step="any" value={f.calories} onChange={set('calories')} placeholder="0" required /></label>
           <label className="field">Protein g<input type="number" min="0" step="any" value={f.protein} onChange={set('protein')} placeholder="0" /></label>
