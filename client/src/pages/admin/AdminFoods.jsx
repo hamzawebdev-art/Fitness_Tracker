@@ -49,14 +49,13 @@ export default function AdminFoods() {
           <label className="field fl-cat">Category
             <select value={f.category} onChange={set('category')}>{FOOD_CATS.map((c) => <option key={c} value={c}>{c}</option>)}</select>
           </label>
-          <label className="field">Unit <em>(1 unit)</em><input value={f.unit} onChange={set('unit')} maxLength={20} required placeholder="pc, cup, 100 g" /></label>
+          <label className="field">Unit<input value={f.unit} onChange={set('unit')} maxLength={20} required placeholder="pc, cup, 100 g" /></label>
           <label className="field">kcal<input type="number" min="0" step="any" value={f.calories} onChange={set('calories')} placeholder="0" required /></label>
           <label className="field">Protein g<input type="number" min="0" step="any" value={f.protein} onChange={set('protein')} placeholder="0" /></label>
           <label className="field">Carbs g<input type="number" min="0" step="any" value={f.carbs} onChange={set('carbs')} placeholder="0" /></label>
           <label className="field">Fat g<input type="number" min="0" step="any" value={f.fat} onChange={set('fat')} placeholder="0" /></label>
           <label className="field fl-alias">Also searched as <em>(optional, comma separated)</em><input value={f.alias} onChange={set('alias')} placeholder="tikka, chicken tikka" /></label>
         </div>
-        <p className="muted small">Enter the numbers for ONE unit (for example unit "pc" = 1 piece, or "100 g"). Members choose their own quantity when they log a meal, and kcal, protein, carbs and fat follow it.</p>
         <div className="fl-actions">
           <button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : editId ? 'Save changes' : 'Add Food'}</button>
           {editId && <button type="button" className="btn btn-ghost" onClick={() => { setEditId(''); setF(blank()); }}>Cancel</button>}
