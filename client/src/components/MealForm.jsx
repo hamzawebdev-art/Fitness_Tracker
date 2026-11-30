@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Icon from './Icon';
 import api, { errMsg } from '../api/client';
-import { FOODS, findFood, FOOD_SOURCE } from '../utils/foods';
+import { useFoods, findIn, FOOD_SOURCE } from '../utils/foods';
 import ExerciseInput from './ExerciseInput';
 import FoodPicker from './FoodPicker';
 import { todayStr } from '../utils/date';
@@ -19,12 +19,14 @@ const scale = (base, qty) => ({
 // row for a known food. `base` = per-unit values; it is only kept in the form (never sent to the server)
 const foodRow = (food, name, qty) => {
   const q = Number(qty) > 0 ? Number(qty) : 1;
-  const base = { calories: food.calories, protein: food.protein, carbs: food.carbs, fat: food.fat };
+  const per = Number(food.quantity) > 0 ? Number(food.quantity) : 1; // the food's numbers are for `per` units; base is per ONE unit
+  const base = { calories: food.calories / per, protein: food.protein / per, carbs: food.carbs / per, fat: food.fat / per };
   return { name, quantity: qty === '' || qty === undefined ? 1 : qty, unit: food.unit, base, ...scale(base, q) };
 };
 
 export default function MealForm({ meal, defaults, onClose, onSaved }) {
   const editing = !!meal;
+  const foods = useFoods();
   const [f, setF] = useState({
     date: meal?.date || defaults?.date || todayStr(),
     mealType: meal?.mealType || defaults?.mealType || 'breakfast',
@@ -40,9 +42,12 @@ export default function MealForm({ meal, defaults, onClose, onSaved }) {
   const setItem = (i, k, v) => {
     const row = f.items[i];
     if (k === 'name') {
-      const food = findFood(v);
+      const food = findIn(foods, v);
       // known food -> fill unit, calories & macros automatically (scaled by quantity)
-      if (food) return replaceRow(i, { ...row, ...foodRow(food, v, row.quantity) });
+      if (food) {
+        const fresh = !row.base && (row.quantity === 1 || row.quantity === '' || row.quantity === undefined); // untouched quantity -> use the food's own quantity
+        return replaceRow(i, { ...row, ...foodRow(food, v, fresh ? food.quantity || 1 : row.quantity) });
+      }
       return replaceRow(i, { ...row, name: v, base: undefined }); // unknown food -> numbers are manual
     }
     if (k === 'quantity') {
@@ -55,7 +60,7 @@ export default function MealForm({ meal, defaults, onClose, onSaved }) {
   };
 
   const quickAdd = (food) => {
-    const row = foodRow(food, food.name, 1);
+    const row = foodRow(food, food.name, food.quantity || 1);
     const onlyBlank = f.items.length === 1 && !f.items[0].name.trim();
     set('items', onlyBlank ? [row] : [...f.items, row]);
   };
@@ -77,7 +82,7 @@ export default function MealForm({ meal, defaults, onClose, onSaved }) {
     finally { setSaving(false); }
   };
 
-  const foodNames = FOODS.map((x) => x.name);
+  const foodNames = foods.map((x) => x.name);
   const kcal = total('calories');
 
   return (

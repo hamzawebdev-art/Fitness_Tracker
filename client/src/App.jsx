@@ -6,6 +6,7 @@ import Login from './pages/Login';
 import Contact from './pages/Contact';
 import AdminInvite from './pages/AdminInvite';
 import AdminAccess from './pages/admin/AdminAccess';
+import AdminFoods from './pages/admin/AdminFoods';
 import AdminContact from './pages/admin/AdminContact';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
@@ -28,7 +29,7 @@ import AdminAnnouncements from './pages/admin/AdminAnnouncements';
 import Profile from './pages/Profile';
 import { useAuth } from './context/AuthContext';
 
-const ADMIN_PATHS = { overview: '/admin', users: '/admin/users', tickets: '/admin/tickets', contact: '/admin/contact', announcements: '/admin/announcements' };
+const ADMIN_PATHS = { overview: '/admin', users: '/admin/users', tickets: '/admin/tickets', contact: '/admin/contact', announcements: '/admin/announcements', foods: '/admin/foods' };
 // an admin page opens only if the account has that section (the server checks it again on every request)
 function Perm({ k, main, children }) {
   const { user } = useAuth();
@@ -74,6 +75,7 @@ export default function App() {
         <Route path="tickets" element={<Perm k="tickets"><AdminTickets /></Perm>} />
         <Route path="contact" element={<Perm k="contact"><AdminContact /></Perm>} />
         <Route path="announcements" element={<Perm k="announcements"><AdminAnnouncements /></Perm>} />
+        <Route path="foods" element={<Perm k="foods"><AdminFoods /></Perm>} />
         <Route path="access" element={<Perm main><AdminAccess /></Perm>} />
       </Route>
 

@@ -1,5 +1,5 @@
 // Admin sections a delegated admin can be given. The Main Admin always has all of them.
-const PERMISSIONS = ['overview', 'users', 'tickets', 'contact', 'announcements'];
+const PERMISSIONS = ['overview', 'users', 'tickets', 'contact', 'announcements', 'foods'];
 
 // Main Admin = an admin who was not delegated through the invitation system.
 const isMainAdmin = (u) => !!u && u.role === 'admin' && !u.delegatedAdmin;

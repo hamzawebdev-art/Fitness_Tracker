@@ -3,7 +3,7 @@ import api, { errMsg, imgUrl } from '../../api/client';
 import Icon from '../../components/Icon';
 import '../../adminaccess.css';
 
-const LABEL = { overview: 'Overview', users: 'Users', tickets: 'Tickets', contact: 'Contact Support', announcements: 'Announcements' };
+const LABEL = { overview: 'Overview', users: 'Users', tickets: 'Tickets', contact: 'Contact Support', announcements: 'Announcements', foods: 'Food Library' };
 const bump = () => window.dispatchEvent(new Event('accesschange'));
 const when = (d) => new Date(d).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const Av = ({ u }) => <span className="u-av">{u.profilePicture ? <img src={imgUrl(u.profilePicture)} alt="" /> : (u.name || '?')[0].toUpperCase()}</span>;

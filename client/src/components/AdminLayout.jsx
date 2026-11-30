@@ -13,6 +13,7 @@ const links = [
   { to: '/admin/users', label: 'Users', icon: 'people', perm: 'users' },
   { to: '/admin/tickets', label: 'Tickets', icon: 'ticket', perm: 'tickets' },
   { to: '/admin/contact', label: 'Contact Support', icon: 'mail', badge: 'contact', perm: 'contact' },
+  { to: '/admin/foods', label: 'Food Library', icon: 'nutrition', perm: 'foods' },
   { to: '/admin/announcements', label: 'Announcements', icon: 'megaphone', perm: 'announcements' },
   { to: '/admin/access', label: 'Admin Access', icon: 'shield', badge: 'access', main: true },
 ];

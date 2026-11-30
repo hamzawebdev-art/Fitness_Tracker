@@ -21,6 +21,11 @@ router.post('/announcements', requirePerm('announcements'), c.createAnnouncement
 router.patch('/announcements/:id', requirePerm('announcements'), c.updateAnnouncement);
 router.delete('/announcements/:id', requirePerm('announcements'), c.deleteAnnouncement);
 
+const foods = require('../controllers/foodController');
+router.get('/foods', requirePerm('foods'), foods.list);
+router.post('/foods', requirePerm('foods'), foods.create);
+router.patch('/foods/:id', requirePerm('foods'), foods.update);
+router.delete('/foods/:id', requirePerm('foods'), foods.remove);
 router.post('/contact/:id/unblock', requirePerm('contact'), contact.unblock);
 
 // Admin invitations and delegated admins: Main Admin only

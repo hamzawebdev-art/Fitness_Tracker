@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react';
+import api from '../api/client';
+
 // Food list used for auto-fill. Values are approximate, for ONE unit (serving / piece / cup / 100 g ...).
 // [name, unit, kcal, protein g, carbs g, fat g, [aliases you can also type]]
 const RAW = [
@@ -102,4 +105,21 @@ export const findFood = (text) => {
   const n = norm(text);
   if (!n) return null;
   return FOODS.find((f) => norm(f.name) === n || f.alias.includes(n)) || null;
+};
+
+// The live list comes from the server (managed by the admin in Food Library). The built-in list above is only the fallback.
+let cache = null;
+export function useFoods() {
+  const [foods, setFoods] = useState(cache || FOODS);
+  useEffect(() => {
+    let alive = true;
+    api.get('/foods').then((r) => { if (r.data.items.length || cache) { cache = r.data.items; if (alive) setFoods(cache); } }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  return foods;
+}
+export const findIn = (foods, text) => {
+  const n = norm(text);
+  if (!n) return null;
+  return foods.find((f) => norm(f.name) === n || (f.alias || []).includes(n)) || null;
 };
