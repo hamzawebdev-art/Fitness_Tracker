@@ -28,7 +28,11 @@ async function callGemini(body) {
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
       body: JSON.stringify(body),
     });
-    if (!r.ok) { const e = new Error(`gemini ${r.status}`); e.status = r.status; throw e; }
+    if (!r.ok) {
+      const e = new Error(`gemini ${r.status}`); e.status = r.status;
+      try { e.detail = (await r.json())?.error?.message; } catch { /* no body */ }
+      throw e;
+    }
     return await r.json();
   } finally { clearTimeout(timer); }
 }
@@ -54,7 +58,7 @@ exports.chat = async (req, res, next) => {
       const data = await callGemini({
         systemInstruction: { parts: [{ text: systemPrompt(req.user, ctx.today) }] },
         contents, tools: [{ functionDeclarations: tools.declarations }],
-        generationConfig: { temperature: 0.3, maxOutputTokens: 700 },
+        generationConfig: { temperature: 0.3, maxOutputTokens: 1500 },
       });
       const content = data.candidates?.[0]?.content;
       const parts = content?.parts || [];
@@ -84,7 +88,12 @@ exports.chat = async (req, res, next) => {
   } catch (err) {
     if (err.name === 'AbortError') return res.status(504).json({ message: 'Coach took too long. Please try again.' });
     if (err.status === 429) return res.status(429).json({ message: 'Coach is busy right now. Try again in a minute.' });
-    if (err.status && err.message.startsWith('gemini')) return res.status(502).json({ message: 'Coach could not answer right now. Please try again.' });
+    if (err.status && err.message.startsWith('gemini')) {
+      require('../utils/logger').error?.(`Gemini error ${err.status}: ${err.detail || ''}`);
+      console.error(`[coach] Gemini error ${err.status}: ${err.detail || ''}`);
+      const hint = [400, 401, 403, 404].includes(err.status) ? ` (setup problem, code ${err.status})` : '';
+      return res.status(502).json({ message: `Coach could not answer right now${hint}. Please try again.` });
+    }
     next(err);
   }
 };

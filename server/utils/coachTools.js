@@ -21,7 +21,7 @@ const N = (description) => ({ type: 'NUMBER', description });
 const date = S('Date as YYYY-MM-DD. Leave out for today.');
 
 const declarations = [
-  { name: 'get_overview', description: "Today's summary: workouts done this week, calories today vs goal, water, weight and goals.", parameters: { type: 'OBJECT', properties: {} } },
+  { name: 'get_overview', description: "Today's summary: workouts done this week, calories today vs goal, water, weight and goals." },
   { name: 'list_workouts', description: 'List the member\'s workouts. Use status "pending" to find what is left, "history" for finished workouts of earlier weeks.',
     parameters: { type: 'OBJECT', properties: { status: { type: 'STRING', enum: ['all', 'pending', 'completed', 'history'] }, limit: N('Max items, default 10') } } },
   { name: 'complete_workout', description: 'Mark one of the member\'s workouts as completed (or not completed). Give the workout title as the member said it.',
@@ -38,7 +38,7 @@ const declarations = [
   { name: 'add_progress', description: 'Record body progress (weight, body fat, measurements). Needs member confirmation.',
     parameters: { type: 'OBJECT', properties: { weight: N('kg'), body_fat: N('percent'), chest: N('cm'), waist: N('cm'), hips: N('cm'), arms: N('cm'), thighs: N('cm'), notes: S('Optional note'), date } } },
   { name: 'list_progress', description: 'Recent progress records (weight, body fat, measurements).', parameters: { type: 'OBJECT', properties: { limit: N('Default 5, max 20') } } },
-  { name: 'get_profile', description: 'The member\'s profile and goals.', parameters: { type: 'OBJECT', properties: {} } },
+  { name: 'get_profile', description: 'The member\'s profile and goals.' },
   { name: 'update_profile', description: 'Change profile fields. Needs member confirmation.',
     parameters: { type: 'OBJECT', properties: { name: S('Full name'), bio: S('Short bio'), age: N('Years'), gender: { type: 'STRING', enum: ['male', 'female', 'other'] }, height: N('cm'), weight: N('kg') } } },
   { name: 'update_goals', description: 'Change daily calorie goal, weekly workout goal or target weight. Needs member confirmation.',
