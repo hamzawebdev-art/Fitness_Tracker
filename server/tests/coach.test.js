@@ -15,6 +15,8 @@ const auth = (t) => ({ Authorization: `Bearer ${t}` });
 
 // Fake Gemini: returns the queued replies one by one ({call:{name,args}} or {text})
 let script = [];
+let models = ['gemini-1.5-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview', 'gemini-2.5-pro'];
+const { _resetModelCache } = require('../controllers/coachController');
 const sent = [];
 const gem = (step) => ({ ok: true, json: async () => ({ candidates: [{ content: step.call
   ? { role: 'model', parts: [{ functionCall: { name: step.call.name, args: step.call.args } }] }
@@ -25,10 +27,12 @@ beforeAll(async () => {
   else { mongod = await MongoMemoryServer.create(); await mongoose.connect(mongod.getUri()); }
   tok = await reg('coacha'); tok2 = await reg('coachb');
   realFetch = global.fetch;
-  global.fetch = jest.fn(async (url, opts) => { sent.push({ url, opts }); const s = script.shift(); return s.status ? { ok: false, status: s.status } : gem(s); });
+  global.fetch = jest.fn(async (url, opts) => {
+    if (!String(url).includes(':generateContent')) return { ok: true, json: async () => ({ models: models.map((n) => ({ name: `models/${n}`, supportedGenerationMethods: ['generateContent'] })) }) };
+    sent.push({ url, opts }); const s = script.shift(); return s.status ? { ok: false, status: s.status } : gem(s); });
 });
 afterAll(async () => { global.fetch = realFetch; await mongoose.disconnect(); if (mongod) await mongod.stop(); });
-beforeEach(() => { script = []; sent.length = 0; process.env.GEMINI_API_KEY = 'fake-key'; });
+beforeEach(() => { _resetModelCache(); delete process.env.GEMINI_MODEL; script = []; sent.length = 0; process.env.GEMINI_API_KEY = 'fake-key'; });
 
 const chat = (t, text, extra = {}) => request(app).post('/api/coach/chat').set(auth(t)).send({ messages: [{ role: 'user', text }], date: '2026-12-02', ...extra });
 
@@ -123,6 +127,24 @@ describe('AI coach', () => {
     expect(pr.body.action.title).toBe('Progress saved');
     const list = await request(app).get('/api/progress').set(auth(tok));
     expect(list.body.items[0].weight).toBe(71.5);
+  });
+
+  test('picks the newest stable flash model by itself, and retries when a model is missing', async () => {
+    script = [{ text: 'hi' }];
+    await chat(tok, 'salam');
+    expect(sent[0].url).toContain('/models/gemini-2.5-flash:generateContent');
+    models = ['gemini-3.1-flash', 'gemini-2.5-flash'];
+    _resetModelCache(); sent.length = 0;
+    script = [{ status: 404 }, { text: 'ok' }];
+    const r = await chat(tok, 'salam');
+    expect(r.status).toBe(200);
+    expect(sent[0].url).toContain('gemini-3.1-flash');
+    models = ['gemini-1.5-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview', 'gemini-2.5-pro'];
+  });
+  test('GEMINI_MODEL overrides discovery', async () => {
+    process.env.GEMINI_MODEL = 'my-model'; script = [{ text: 'hi' }];
+    await chat(tok, 'salam');
+    expect(sent[0].url).toContain('/models/my-model:');
   });
 
   test('model errors become friendly messages', async () => {
