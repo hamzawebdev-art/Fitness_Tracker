@@ -11,6 +11,7 @@ import './phase4.css';
 import './polish.css';
 import './ui2.css';
 import './admin2.css';
+import './coach.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

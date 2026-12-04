@@ -17,6 +17,7 @@ A full-stack fitness tracker: plan workouts, log meals, track body progress, fol
 - **My Plan:** personal calories, macros and water target, one-click goals and weekly workouts
 - **Water tracker:** human-body fill card with glasses and sound
 - **People:** search members, follow / unfollow, public profiles
+- **AI Coach (Gemini):** a floating chat bubble with voice input. The member just says what to do ("chest day complete kardo", "lunch mein 2 roti aur daal add kardo", "weight 72 kg hai") and the Coach does it: ticks workouts (with notification), logs meals and water, records progress, edits profile / goals and shows history. Profile, goal and progress changes wait for a Save confirmation; most actions have Undo. It can only touch the logged-in member's own data
 - **Contact Support:** public form (no login) for blocked or locked-out users
 - Notifications and reminders, Support tickets, CSV / PDF export, full data download, light / dark theme, units (kg / lb, cm / inch)
 
@@ -26,7 +27,7 @@ A full-stack fitness tracker: plan workouts, log meals, track body progress, fol
 - **Admin Access:** the Main Admin invites a registered member by email, the member verifies a 6-digit OTP, then the Main Admin confirms and chooses which sections the new admin can open (Overview, Users, Tickets, Contact Support, Announcements, Food Library). Permissions are checked on the server and access can be removed at any time
 
 **Quality**
-- 150 automated API tests (Jest + supertest), logging (`server/logs`), DB backup script, responsive layout (phone, tablet, desktop)
+- 164 automated API tests (Jest + supertest), logging (`server/logs`), DB backup script, responsive layout (phone, tablet, desktop)
 
 ## Setup
 
@@ -54,6 +55,7 @@ npm run dev               # http://localhost:5173
 | `JWT_SECRET` | long random secret used to sign tokens |
 | `CLIENT_URL` | allowed frontend origin(s), comma separated |
 | `CLOUDINARY_URL` | optional, stores profile pictures on Cloudinary |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | AI Coach (Google Gemini key from aistudio.google.com/apikey, model defaults to gemini-2.5-flash). Server only, never in the client |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | email for admin invitations and OTP codes |
 | `PORT` | API port (default 5000) |
 

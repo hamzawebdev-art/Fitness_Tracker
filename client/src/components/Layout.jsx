@@ -7,6 +7,7 @@ import Logo from './Logo';
 import Icon from './Icon';
 import NotificationBell from './NotificationBell';
 import AnnouncementBanner from './AnnouncementBanner';
+import CoachChat from './CoachChat';
 import { usePageTitle } from '../utils/pageTitle';
 
 const links = [
@@ -29,6 +30,7 @@ export default function Layout() {
   const nav = useNavigate();
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState(getTheme());
+  const [dataKey, setDataKey] = useState(0); // bumped when the Coach changes data, so the open page reloads it
 
   // follow theme changes made anywhere (this toggle, Settings page, or login)
   useEffect(() => {
@@ -36,6 +38,12 @@ export default function Layout() {
     const on = (e) => setTheme(e.detail);
     window.addEventListener('themechange', on);
     return () => window.removeEventListener('themechange', on);
+  }, []);
+
+  useEffect(() => {
+    const on = () => setDataKey((k) => k + 1);
+    window.addEventListener('coach:changed', on);
+    return () => window.removeEventListener('coach:changed', on);
   }, []);
 
   const toggleTheme = () => {
@@ -79,7 +87,8 @@ export default function Layout() {
       </aside>
       {open && <div className="backdrop" onClick={() => setOpen(false)} />}
 
-      <main className="content" id="main" tabIndex={-1}><AnnouncementBanner /><Outlet /></main>
+      <main className="content" id="main" tabIndex={-1}><AnnouncementBanner /><Outlet key={dataKey} /></main>
+      <CoachChat />
     </div>
   );
 }
