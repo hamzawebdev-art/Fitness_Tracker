@@ -132,14 +132,25 @@ describe('AI coach', () => {
   test('picks the newest stable flash model by itself, and retries when a model is missing', async () => {
     script = [{ text: 'hi' }];
     await chat(tok, 'salam');
-    expect(sent[0].url).toContain('/models/gemini-2.5-flash:generateContent');
+    expect(sent[0].url).toContain('/models/gemini-2.5-flash-lite:generateContent'); // fast lite model preferred
+    expect(JSON.parse(sent[0].opts.body).generationConfig.thinkingConfig).toEqual({ thinkingBudget: 0 });
     models = ['gemini-3.1-flash', 'gemini-2.5-flash'];
     _resetModelCache(); sent.length = 0;
     script = [{ status: 404 }, { text: 'ok' }];
     const r = await chat(tok, 'salam');
     expect(r.status).toBe(200);
     expect(sent[0].url).toContain('gemini-3.1-flash');
+    expect(sent[1].url).toContain('gemini-3.1-flash');
     models = ['gemini-1.5-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview', 'gemini-2.5-pro'];
+  });
+  test('does several tools in one step and still answers when the model is slow afterwards', async () => {
+    const u = await User.findOne({ username: 'coacha' });
+    await Workout.create([{ user: u._id, title: 'Thursday Legs', exercises: [{ name: 'Squat' }] }, { user: u._id, title: 'Friday Back', exercises: [{ name: 'Row' }] }]);
+    script = [{ call: { name: 'complete_workout', args: { title: 'Thursday' } } }, { status: 500 }];
+    const r = await chat(tok, 'thursday complete');
+    expect(r.status).toBe(200); // the workout was ticked, so the member is told instead of getting an error
+    expect(r.body.actions[0].title).toBe('Workout completed');
+    expect((await Workout.findOne({ title: 'Thursday Legs' })).completed).toBe(true);
   });
   test('GEMINI_MODEL overrides discovery', async () => {
     process.env.GEMINI_MODEL = 'my-model'; script = [{ text: 'hi' }];
