@@ -29,12 +29,17 @@ async function pickModel() {
   return FALLBACK_MODEL;
 }
 const MAX_STEPS = 5;
-const TOTAL_MS = 26000; // Vercel stops the function at 30 s
+const TOTAL_MS = 26000;
+// A model sometimes says "done / prepared / press Save" without calling any tool. Nothing would be saved, so we catch it.
+const ASKS_ACTION = /(add|kar\s?do|kardo|karo|kro|complete|log|entry|enter|update|save|badal|change|set|mark|tick|ho\s?(gya|gaya|gayi)|hai$)/i;
+const CLAIMS_DONE = /(tayyar|save|add\s?(ho|kar)|ho\s?(gaya|gya|gayi)|kar\s?(di|diya|dia)|done|logged|updated|complete|mark|prepared|entry|record)/i;
+const NUDGE = '[system] You did not call any tool, so nothing was done or prepared. If the member asked to log, change, tick or save something, call the right tool now (for weight or body fat call add_progress). If they only asked a question, answer without saying anything was done.'; // Vercel stops the function at 30 s
 
 const systemPrompt = (user, today) => `You are "FitTrack Coach", the assistant inside the FitTrack fitness app. You talk to ${user.name} (member). Today is ${today}.
 You can do things for the member with your tools: tick workouts, create workouts, log meals, add water, record progress, show history, read and change the profile and goals.
 Rules:
 - Reply in the same language and style the member uses (Roman Urdu, Urdu, or English). Keep replies short and friendly, 1-3 sentences. No markdown headings.
+- Never say something is done, added, saved or prepared unless you called the tool for it in this same turn. For weight, body fat or measurements always call add_progress.
 - Never invent data. Use a tool to read anything about the member's workouts, meals, progress or profile.
 - When the member asks you to do something, do it with the tool right away. If several things are asked (for example three workouts), call all the needed tools together in the same step, never one by one. After a tool succeeds, confirm briefly; the app already shows a result card, so do not repeat every number.
 - For meals: use the food names the member said. If you are not sure about calories, give an honest estimate in the tool call and say it is an estimate.
@@ -83,6 +88,8 @@ exports.chat = async (req, res, next) => {
     const ctx = ctxOf(req);
     const contents = msgs;
     let reply = '';
+    let nudged = false;
+    const lastUser = msgs[msgs.length - 1].parts[0].text;
 
     for (let step = 0; step < MAX_STEPS; step++) {
       const data = await callGemini({
@@ -93,7 +100,13 @@ exports.chat = async (req, res, next) => {
       const content = data.candidates?.[0]?.content;
       const parts = content?.parts || [];
       const calls = parts.filter((p) => p.functionCall);
-      if (!calls.length) { reply = parts.map((p) => p.text || '').join('').trim(); break; }
+      if (!calls.length) {
+        reply = parts.map((p) => p.text || '').join('').trim();
+        if (!actions.length && !pending && !nudged && ASKS_ACTION.test(lastUser) && CLAIMS_DONE.test(reply)) {
+          nudged = true; contents.push(content || { role: 'model', parts: [{ text: reply }] }); contents.push({ role: 'user', parts: [{ text: NUDGE }] }); reply = ''; continue;
+        }
+        break;
+      }
 
       contents.push(content); // keep the model's turn exactly as returned
       // the tools in one step are independent, so run them side by side (faster)
@@ -112,6 +125,7 @@ exports.chat = async (req, res, next) => {
       contents.push({ role: 'user', parts: responses });
     }
 
+    if (!actions.length && !pending && ASKS_ACTION.test(lastUser) && CLAIMS_DONE.test(reply)) reply = 'Maaf karo, ye abhi nahi ho saka aur kuch save nahi hua. Dobara likho, jaise: "mera weight 83 kg aur body fat 14.5 hai".';
     if (!reply) reply = actions.length ? 'Ho gaya.' : pending ? 'Maine tayyar kar diya, Save dabao.' : 'Maaf karo, main samajh nahi paya. Dobara bata sakte ho?';
     res.json({ reply, actions, pending });
   } catch (err) {

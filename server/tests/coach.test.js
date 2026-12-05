@@ -152,6 +152,19 @@ describe('AI coach', () => {
     expect(r.body.actions[0].title).toBe('Workout completed');
     expect((await Workout.findOne({ title: 'Thursday Legs' })).completed).toBe(true);
   });
+  test('if the model says "Save dabao" without calling a tool, it is pushed to call it', async () => {
+    script = [{ text: 'Maine entry tayyar kar di, Save dabao!' }, { call: { name: 'add_progress', args: { weight: 83, body_fat: 14.5 } } }, { text: 'Save dabao.' }];
+    const r = await chat(tok, 'mera weight ab 83 kg or fat 14.5 ho gya ha');
+    expect(r.body.pending).toMatchObject({ tool: 'add_progress' });
+    expect(r.body.pending.rows.length).toBeGreaterThan(1);
+    expect(sent.length).toBe(3);
+  });
+  test('a made-up "done" is never shown as if it worked', async () => {
+    script = [{ text: 'Ho gaya, save kar diya!' }, { text: 'Haan ho gaya, entry add ho gayi.' }];
+    const r = await chat(tok, 'mera weight 83 kg add kardo');
+    expect(r.body.pending).toBeNull();
+    expect(r.body.reply).toContain('kuch save nahi hua');
+  });
   test('GEMINI_MODEL overrides discovery', async () => {
     process.env.GEMINI_MODEL = 'my-model'; script = [{ text: 'hi' }];
     await chat(tok, 'salam');
